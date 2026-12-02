@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Begin a conversation · Templetrees International</title>
-<meta name="description" content="Tell us about your property. Templetrees International, 31/4 Gregory's Road, Colombo 07, Sri Lanka.">
-<meta name="theme-color" content="#584038">
+<title>Begin a conversation · Templetree International</title>
+<meta name="description" content="Tell us about your property. Templetree International, founded in Colombo and working across Sri Lanka, Thailand and Vietnam.">
+<meta name="theme-color" content="#58372D">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=6">
-<script>/* show the opening loader on the home page, or on the first page of a visit */(function(d){var s;try{s=sessionStorage.getItem("tt-seen")}catch(e){}if(/\/(index\.html)?$/.test(location.pathname)||!s){d.documentElement.classList.add("tt-loading");setTimeout(function(){d.documentElement.classList.remove("tt-loading")},7000)}})(document)</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Mulish:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20">
+<script>/* the opening loader on the home page or the first page of a visit, otherwise a soft fade in */(function(d){var s,h=d.documentElement;try{s=sessionStorage.getItem("tt-seen")}catch(e){}if(!s||(/\/(index\.html)?$/.test(location.pathname)&&!location.hash)){h.classList.add("tt-loading");setTimeout(function(){h.classList.remove("tt-loading")},7000)}else h.classList.add("tt-in")})(document)</script>
 </head>
 <body data-page="contact">
 <main>
@@ -38,7 +38,7 @@
             <label class="field"><span>Phone or WhatsApp <em>optional</em></span><input name="phone" type="tel" autocomplete="tel"></label>
             <label class="field"><span>Number of keys <em>optional</em></span><input name="keys" type="number" min="1" inputmode="numeric" placeholder="12"></label>
           </div>
-          <label class="field"><span>Property and location</span><input name="property" type="text" placeholder="e.g. a beach hotel in Wadduwa, Sri Lanka" required></label>
+          <label class="field"><span>Property and location</span><input name="property" type="text" placeholder="e.g. a boutique resort in Krabi, Thailand" required></label>
 
           <fieldset class="chips">
             <legend>Where is the property today?</legend>
@@ -53,6 +53,7 @@
             <label><input type="checkbox" name="help" value="projects"><span>Projects</span></label>
             <label><input type="checkbox" name="help" value="turnaround"><span>Turnaround</span></label>
             <label><input type="checkbox" name="help" value="consultancy"><span>Consultancy</span></label>
+            <label><input type="checkbox" name="help" value="sathwik"><span>Sathwik wellness</span></label>
             <label><input type="checkbox" name="help" value="unsure"><span>Not sure yet</span></label>
           </fieldset>
 
@@ -68,7 +69,7 @@
         <div id="enquiry-done" class="done" hidden>
           <span class="leaf gold lg"></span>
           <h2 class="h-1">Thank you<span class="who"></span>.</h2>
-          <p class="lead">On the live website, your enquiry would now be on its way to Templetrees International, and you would hear back personally. In this prototype, nothing has been sent.</p>
+          <p class="lead">On the live website, your enquiry would now be on its way to Templetree International, and you would hear back personally. In this prototype, nothing has been sent.</p>
           <div class="form-actions"><button class="btn ghost" type="button" id="enquiry-again">Send another</button></div>
         </div>
       </div>
@@ -77,25 +78,24 @@
         <div class="side-card reveal d2">
           <p class="eyebrow">Speak to us directly</p>
           <h3>Claude Scheffer</h3>
-          <p class="muted small" style="letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;font-weight:700;margin-top:6px">Chief Executive Officer</p>
+          <p class="muted small" style="letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;font-weight:700;margin-top:6px;color:var(--gold)">Founder</p>
           <ul class="direct">
             <li><a href="mailto:ceo@templetreeint.com">ceo@templetreeint.com</a></li>
             <li><a href="tel:+94777757174">+94 777 757 174</a></li>
             <li><a href="#" data-wa>WhatsApp</a></li>
           </ul>
-          <p class="side-quote">&ldquo;Owners appoint people, not companies.&rdquo;</p>
+          <p class="side-quote">&ldquo;A hand in hand solution for your property.&rdquo;</p>
         </div>
-        <div class="side-photo reveal d3" role="img" aria-label="An arched doorway looking out to the sea" style="background-image:url(assets/img/arch.jpg)"></div>
+        <figure class="side-photo unveil d1"><img src="assets/img/frangipani.jpg" alt="White frangipani, the temple tree flower, in soft light"></figure>
         <div class="office reveal d3">
-          <p class="eyebrow">Office</p>
-          <p>31/4 Gregory&rsquo;s Road<br>Colombo 07, Sri Lanka</p>
-          <p class="muted small" style="margin-top:8px">With offices in Thailand and Vietnam.</p>
+          <p class="eyebrow">Where we work</p>
+          <p>Founded in Colombo, and working across Sri Lanka, Thailand and Vietnam.</p>
         </div>
       </aside>
     </div>
   </section>
 
 </main>
-<script src="assets/site.js?v=6"></script>
+<script src="assets/site.js?v=20"></script>
 </body>
 </html>

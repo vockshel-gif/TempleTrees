@@ -1,4 +1,4 @@
-/* Templetrees International — concept prototype.
+/* Templetree International — concept prototype.
    Builds the shared header, menu and footer, and runs the small animations. */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
 
   /* ---------- opening loader: the temple tree grows, leaf by leaf ----------
      Plays on the home page, and on whichever page a visitor opens first.
-     The tree is a vector redraw of the Templetrees mark. */
+     The tree is a vector redraw of the Templetree mark. */
   var loaderActive = root.classList.contains('tt-loading');
   if (loaderActive) {
     // base x, base y, angle, length, width, growth order, gold
@@ -39,10 +39,8 @@
     loader.className = 'loader';
     loader.setAttribute('aria-hidden', 'true');
     loader.innerHTML = '<svg viewBox="0 0 103 199">' +
-      '<defs><radialGradient id="tt-glow"><stop offset="0" stop-color="#E0A83A" stop-opacity=".85"/><stop offset="1" stop-color="#E0A83A" stop-opacity="0"/></radialGradient></defs>' +
-      '<circle class="glow" cx="51.5" cy="42.4" r="24" fill="url(#tt-glow)"/>' +
       '<g class="trunk"><path d="' + TRUNK + '"/><path d="' + TRUNK + '" transform="matrix(-1 0 0 1 103 0)"/></g>' +
-      leaves + '</svg><div class="loader-word">TEMPLETREES<small>INTERNATIONAL</small></div>';
+      leaves + '</svg><div class="loader-word">TEMPLETREE<small>INTERNATIONAL</small></div>';
     document.body.appendChild(loader);
     root.classList.add('tt-busy');
     root.classList.remove('tt-loading');
@@ -67,18 +65,18 @@
     '<path fill="#25D366" d="M8.6 7.3c.2-.4.5-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.5.9 1.2 1.6 2 2.1.3.2.5.2.6 0l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.4-1 1.8-.7.4-1.6.5-3.2-.2-2-.9-3.5-2.8-4-3.6-.4-.7-.9-1.8-.5-3z"/></svg>';
 
   var NAV = [
-    { href: 'index.html#practice', label: 'The Practice', key: '' },
+    { href: 'index.html#who', label: 'Who we are', key: '' },
     { href: 'index.html#pillars', label: 'What we do', key: 'turnaround' },
-    { href: 'index.html#approach', label: 'How we work', key: '' },
-    { href: 'reef-villa.html', label: 'Proof', key: 'reef' },
-    { href: 'contact.html', label: 'Contact', key: 'contact' }
+    { href: 'sathwik.html', label: 'Sathwik', key: 'sathwik' },
+    { href: 'portfolio.html', label: 'Portfolio', key: 'portfolio' },
+    { href: 'team.html', label: 'Team', key: 'team' }
   ];
 
   function brand() {
-    return '<a class="brand" href="index.html" aria-label="Templetrees International, home">' +
+    return '<a class="brand" href="index.html" aria-label="Templetree International, home">' +
       '<img class="on-dark-logo" src="assets/img/logo.png" alt="" width="26" height="50">' +
       '<img class="on-light" src="assets/img/logo-dark.png" alt="" width="26" height="50">' +
-      '<span class="rule"></span><span class="word">TEMPLETREES<small>INTERNATIONAL</small></span></a>';
+      '<span class="rule"></span><span class="word">TEMPLETREE<small>INTERNATIONAL</small></span></a>';
   }
   function lang() {
     return '<div class="lang" role="group" aria-label="Language">' +
@@ -94,15 +92,17 @@
 
   var top = document.createElement('div');
   top.innerHTML =
-    '<div class="concept"><b>CONCEPT</b> A website prototype prepared by Vikum Devinda for Templetrees International. Not the live site.</div>' +
+    '<div class="concept"><b>CONCEPT</b> A website prototype prepared by Vikum Devinda for Templetree International. Not the live site.</div>' +
     '<header class="site-header' + (overHero ? ' over' : '') + '"><div class="wrap nav">' + brand() +
     '<nav class="links" aria-label="Main">' + links + '</nav>' +
     '<div class="nav-right">' + lang() + '<a class="btn" href="contact.html">Begin a conversation</a></div>' +
     '<button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>' +
     '</div></header>' +
     '<div class="menu" id="menu" aria-hidden="true"><div class="nav">' + brand().replace('class="brand"', 'class="brand" style="color:var(--lime)"') +
-    '<button class="close" type="button" aria-label="Close menu">&times;</button></div><ul>' +
-    NAV.map(function (n, i) { return '<li><a href="' + n.href + '">' + n.label + '<small>0' + (i + 1) + '</small></a></li>'; }).join('') +
+    '<button class="burger close-x" type="button" aria-label="Close menu"><i></i><i></i><i></i></button></div><ul>' +
+    NAV.concat([{ href: 'contact.html', label: 'Contact' }]).map(function (n, i) {
+      return '<li><a href="' + n.href + '">' + n.label + '<small>0' + (i + 1) + '</small></a></li>';
+    }).join('') +
     '</ul>' + lang() + '<a class="btn light block" href="contact.html">Begin a conversation</a></div>';
   // ribbon first, then header, then the (hidden) phone menu
   var ribbon = top.querySelector('.concept'), header = top.querySelector('.site-header'), menu = top.querySelector('.menu');
@@ -115,23 +115,25 @@
   foot.className = 'site-footer';
   foot.innerHTML = '<div class="wrap"><div class="top">' +
     '<div>' + brand().replace('<img class="on-light" src="assets/img/logo-dark.png" alt="" width="26" height="50">', '') +
-    '<p style="margin-top:22px;max-width:300px">A wellness-based hospitality management and consultancy company, incorporated in Colombo, with offices in Thailand and Vietnam.</p></div>' +
+    '<p style="margin-top:22px;max-width:300px">A wellness-based hospitality management and consultancy company, founded in Colombo and working across Sri Lanka, Thailand and Vietnam.</p></div>' +
     '<div><h4>What we do</h4><ul>' +
     '<li><a href="#" data-demo="the Management page">Management</a></li>' +
     '<li><a href="#" data-demo="the Projects page">Projects</a></li>' +
     '<li><a href="turnaround.html">Turnaround</a></li>' +
-    '<li><a href="#" data-demo="the Consultancy page">Consultancy</a></li></ul></div>' +
-    '<div><h4>The practice</h4><ul>' +
+    '<li><a href="#" data-demo="the Consultancy page">Consultancy</a></li>' +
+    '<li><a href="sathwik.html">Sathwik wellness</a></li></ul></div>' +
+    '<div><h4>Templetree</h4><ul>' +
+    '<li><a href="index.html#who">Who we are</a></li>' +
     '<li><a href="index.html#philosophy">Our philosophy</a></li>' +
-    '<li><a href="#" data-demo="the Team page">The team</a></li>' +
     '<li><a href="index.html#approach">How we work</a></li>' +
-    '<li><a href="reef-villa.html">Reef Villa &amp; Spa</a></li></ul></div>' +
+    '<li><a href="portfolio.html">Portfolio</a></li>' +
+    '<li><a href="team.html">The team</a></li></ul></div>' +
     '<div><h4>Contact</h4><ul>' +
-    '<li>31/4 Gregory’s Road<br>Colombo 07, Sri Lanka</li>' +
     '<li><a href="mailto:ceo@templetreeint.com">ceo@templetreeint.com</a></li>' +
     '<li><a href="tel:+' + PHONE + '">+94 777 757 174</a></li>' +
-    '<li><a href="' + WA_URL + '" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>' +
-    '</div><div class="base"><span>&copy; 2026 Templetrees International Hotels and Resorts (Sri Lanka) Limited</span>' +
+    '<li><a href="' + WA_URL + '" target="_blank" rel="noopener">WhatsApp</a></li>' +
+    '<li><a href="contact.html">Begin a conversation</a></li></ul></div>' +
+    '</div><div class="base"><span>&copy; 2026 Templetree International</span>' +
     '<span>Sri Lanka &nbsp;&middot;&nbsp; Thailand &nbsp;&middot;&nbsp; Vietnam</span></div></div>';
   document.body.appendChild(foot);
 
@@ -157,8 +159,21 @@
     var d = e.target.closest('[data-demo]');
     if (d) { e.preventDefault(); say('In the full website, this opens ' + d.getAttribute('data-demo') + '.'); return; }
     var l = e.target.closest('[data-lang]');
-    if (l) { say('The ' + l.getAttribute('data-lang') + ' version of every page goes here, once the translations are ready.'); }
+    if (l) { say('The ' + l.getAttribute('data-lang') + ' version of every page goes here, once the translations are ready.'); return; }
+
+    /* a soft fade to the next page */
+    var a = e.target.closest('a[href]');
+    if (!a || reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
+    if (url.pathname === location.pathname && url.hash) return; // same page, just scrolling
+    e.preventDefault();
+    root.classList.add('tt-leave');
+    setTimeout(function () { location.href = url.href; }, 330);
+    setTimeout(function () { root.classList.remove('tt-leave'); }, 2500);
   });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('tt-leave'); });
 
   /* ---------- header behaviour ---------- */
   if (overHero) {
@@ -166,19 +181,25 @@
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   }
   var burger = header.querySelector('.burger');
+  var closeX = menu.querySelector('.close-x');
   function setMenu(open) {
+    if (open === menu.classList.contains('open')) return;
+    if (open) {
+      // line the menu's own row up with the header, so the three lines turn into the X right where they were
+      menu.style.paddingTop = Math.max(0, header.getBoundingClientRect().top) + 'px';
+    }
     menu.classList.toggle('open', open);
     menu.setAttribute('aria-hidden', String(!open));
     burger.setAttribute('aria-expanded', String(open));
     document.body.style.overflow = open ? 'hidden' : '';
+    (open ? closeX : burger).focus({ preventScroll: true });
   }
   burger.addEventListener('click', function () { setMenu(true); });
-  menu.querySelector('.close').addEventListener('click', function () { setMenu(false); });
+  closeX.addEventListener('click', function () { setMenu(false); });
   menu.querySelectorAll('ul a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
 
-  /* ---------- reveal, count-up, chart ---------- */
-
+  /* ---------- reveal, curtain photographs, count-up ---------- */
   function fmt(v, dec) {
     return Number(v).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
@@ -186,7 +207,7 @@
     var end = parseFloat(el.getAttribute('data-count')), dec = +(el.getAttribute('data-decimals') || 0);
     var pre = el.getAttribute('data-prefix') || '', suf = el.getAttribute('data-suffix') || '';
     if (reduce) { el.textContent = pre + fmt(end, dec) + suf; return; }
-    var t0 = null, dur = 1600;
+    var t0 = null, dur = 1800;
     function step(t) {
       if (!t0) t0 = t;
       var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
@@ -200,57 +221,334 @@
     el.textContent = (el.getAttribute('data-prefix') || '') + fmt(0, dec) + (el.getAttribute('data-suffix') || '');
   });
 
+  var onSeen = [];
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;
       var el = en.target;
-      if (el.classList.contains('reveal')) el.classList.add('in');
+      if (el.classList.contains('reveal') || el.classList.contains('unveil')) el.classList.add('in');
       if (el.hasAttribute('data-count')) countUp(el);
-      if (el.classList.contains('chart')) el.classList.add('grown');
+      onSeen.forEach(function (h) { if (h.el === el) h.fn(); });
       io.unobserve(el);
     });
   }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' }) : null;
 
   function startReveals() {
-    document.querySelectorAll('.reveal, [data-count], .chart').forEach(function (el) {
-      if (io) io.observe(el); else { el.classList.add('in', 'grown'); if (el.hasAttribute('data-count')) countUp(el); }
+    document.querySelectorAll('.reveal, .unveil, [data-count]').forEach(function (el) {
+      if (io) io.observe(el); else { el.classList.add('in'); if (el.hasAttribute('data-count')) countUp(el); }
+    });
+    onSeen.forEach(function (h) { if (io) io.observe(h.el); else h.fn(); });
+  }
+  function whenSeen(el, fn) { onSeen.push({ el: el, fn: fn }); }
+
+  /* ---------- the real map ----------
+     A real map of Asia (OpenStreetMap data, drawn with MapLibre), recoloured to the brand:
+     light brown land, dark brown sea, faint borders, English names, nothing else.
+     The drawn map stays underneath, so if the map cannot load (offline) the page still works. */
+  var MAP_JS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+  var MAP_CSS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+  var MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+  var MAPC = { land: '#D3C2A2', sea: '#33241E', border: '#8C6F5A', label: '#4A3128', water: '#A08A72' };
+  var OVERVIEW = [[77, 3.5], [112, 24]];
+  var libQueue = null, stylePromise = null;
+
+  function needMapLib(cb) {
+    if (window.maplibregl) { cb(); return; }
+    if (libQueue) { libQueue.push(cb); return; }
+    libQueue = [cb];
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = MAP_CSS; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = MAP_JS; s.async = true;
+    s.onload = function () { libQueue.forEach(function (f) { f(); }); };
+    document.head.appendChild(s);
+  }
+  function themeStyle(st) {
+    var name = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']];
+    st.layers = st.layers.filter(function (l) {
+      var src = l['source-layer'] || '';
+      if (l.type === 'background') { l.paint = { 'background-color': MAPC.land }; return true; }
+      // only the sea: lakes, tanks and rivers are left out, so each island is one clean silhouette
+      if (src === 'water' && l.type === 'fill') {
+        l.filter = ['==', ['get', 'class'], 'ocean'];
+        l.paint = { 'fill-color': MAPC.sea, 'fill-antialias': true };
+        return true;
+      }
+      if (src === 'boundary' && l.type === 'line' && !/_3|_4|state|sub|province|region/i.test(l.id)) {
+        l.paint = Object.assign({}, l.paint, { 'line-color': MAPC.border, 'line-opacity': ['case', ['==', ['get', 'maritime'], 1], 0, 0.85] });
+        return true;
+      }
+      if (src === 'place' && l.type === 'symbol' && /country/i.test(l.id)) {
+        l.layout = Object.assign({}, l.layout, { 'text-field': name, 'text-transform': 'uppercase', 'text-letter-spacing': 0.28 });
+        l.paint = { 'text-color': MAPC.label, 'text-halo-color': 'rgba(211,194,162,.85)', 'text-halo-width': 1.2 };
+        l.maxzoom = 5.2;
+        return true;
+      }
+      if (src === 'water_name' && l.type === 'symbol') {
+        l.filter = ['in', ['get', 'class'], ['literal', ['ocean', 'sea', 'bay', 'gulf', 'strait']]];
+        l.layout = Object.assign({}, l.layout, { 'text-field': name });
+        l.paint = { 'text-color': MAPC.water, 'text-halo-width': 0 };
+        return true;
+      }
+      return false; // roads, towns, buildings, parks: left out for a calm map
+    });
+    return st;
+  }
+  function getStyle() {
+    if (!stylePromise) {
+      stylePromise = fetch(MAP_STYLE).then(function (r) { if (!r.ok) throw new Error('style'); return r.json(); }).then(themeStyle);
+    }
+    return stylePromise;
+  }
+  function createMap(holder, opts, ready) {
+    needMapLib(function () {
+      getStyle().then(function (style) {
+        var map;
+        try {
+          var own = JSON.parse(JSON.stringify(style));
+          if (opts.quiet) own.layers = own.layers.filter(function (l) { return l['source-layer'] !== 'place'; });
+          map = new maplibregl.Map({
+            container: holder, style: own,
+            bounds: opts.bounds || OVERVIEW, fitBoundsOptions: { padding: 24 },
+            interactive: !!opts.interactive, cooperativeGestures: !!opts.interactive,
+            dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false,
+            attributionControl: { compact: true }, minZoom: 2.5, maxZoom: 11
+          });
+        } catch (e) { return; } // no WebGL: the drawn map stays
+        if (opts.interactive) {
+          map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+          if (map.touchZoomRotate) map.touchZoomRotate.disableRotation();
+        }
+        map.on('load', function () {
+          var at = holder.querySelector('.maplibregl-ctrl-attrib');
+          if (at) at.classList.remove('maplibregl-compact-show');
+          holder.parentNode.classList.add('real');
+          ready(map);
+        });
+      }).catch(function () { /* offline: the drawn map stays */ });
     });
   }
+  function marker(tag, label, extra) {
+    var e = document.createElement(tag);
+    e.className = 'mk' + (extra || '');
+    e.innerHTML = '<span class="dot"></span>' + (label ? '<span class="lbl">' + label + '</span>' : '');
+    return e;
+  }
+  function pinTo(map, el, lngLat, left) {
+    return new maplibregl.Marker({ element: el, anchor: left ? 'right' : 'left', offset: [left ? 9 : -9, 0] }).setLngLat(lngLat).addTo(map);
+  }
+  // start loading a little before the map scrolls into view
+  function whenNear(el, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    var o = new IntersectionObserver(function (es) {
+      if (es.some(function (x) { return x.isIntersecting; })) { o.disconnect(); fn(); }
+    }, { rootMargin: '600px 0px' });
+    o.observe(el);
+  }
+
+  /* ---------- Home: the small map ---------- */
+  var homeMap = document.querySelector('[data-home-map]');
+  if (homeMap) {
+    whenNear(homeMap, function () {
+      // the small map names our three countries on its pins, so the map's own country names are left out
+      createMap(homeMap.querySelector('.atlas-real'), { bounds: [[76.5, 3.5], [118, 22.5]], quiet: true }, function (map) {
+        [['Sri Lanka', 'Sri Lanka &middot; 6', 'sri-lanka', [80.75, 7.55], 0],
+         ['Thailand', 'Thailand &middot; 5', 'thailand', [100.3, 13.2], 1],
+         ['Vietnam', 'Vietnam &middot; 3', 'vietnam', [107.2, 11.2], 0]].forEach(function (c) {
+          var a = marker('a', c[1], ' on' + (c[4] ? ' left' : ''));
+          a.href = 'portfolio.html#' + c[2]; a.setAttribute('aria-label', c[0] + ', ' + c[1].split(';')[1].trim() + ' projects');
+          pinTo(map, a, c[3], c[4]);
+        });
+        [['Laos', [103.6, 18.9]], ['Cambodia', [104.9, 12.7]]].forEach(function (c) {
+          var a = marker('a', '', ' hollow'); a.href = 'portfolio.html#next'; a.setAttribute('aria-label', c[0] + ', a desired destination');
+          pinTo(map, a, c[1], false);
+        });
+      });
+    });
+  }
+
+  /* ---------- Portfolio: the map holds still while the projects scroll past ----------
+     Every country is written into the list, one after another. As the page scrolls, the project
+     crossing the focus line is highlighted with its pin, and the map glides to each new country. */
+  var atlas = document.querySelector('[data-atlas]');
+  var dataEl = document.getElementById('atlas-data');
+  if (atlas && dataEl) {
+    var DATA = JSON.parse(dataEl.textContent);
+    var ORDER = Object.keys(DATA);
+    var IDS = { sl: 'sri-lanka', th: 'thailand', vn: 'vietnam', next: 'next' };
+    var side = atlas.querySelector('.atlas-side');
+    var stage = atlas.querySelector('.atlas-stage');
+    var pins = atlas.querySelectorAll('.pin button');
+    var tabs = atlas.querySelectorAll('.atlas-tabs button');
+    var list = atlas.querySelector('.atlas-list');
+    var current = null, realMap = null, places = {}, activeLi = null, zoomedIn = false;
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+    list.innerHTML = ORDER.map(function (key) {
+      var c = DATA[key], h = '<section class="country" id="' + IDS[key] + '" data-country="' + key + '">';
+      h += '<div class="atlas-head"><h3>' + esc(c.name) + '</h3><span class="count">' + esc(c.count) + '</span></div>';
+      if (c.photos && c.photos.length) {
+        h += '<div class="atlas-photos">' + c.photos.map(function (p) {
+          return '<img src="assets/img/' + esc(p) + '" alt="From the ' + esc(c.name) + ' portfolio" loading="lazy">';
+        }).join('') + '</div>';
+      }
+      if (c.intro) h += '<p class="lead" style="margin-top:24px">' + esc(c.intro) + '</p>';
+      if (c.projects && c.projects.length) {
+        h += '<ul class="projects">' + c.projects.map(function (p) {
+          var at = p[3] ? ' data-place="' + esc(key + '|' + p[3]) + '" tabindex="0" role="button" aria-label="' + esc(p[0] + ', show ' + p[3] + ' on the map') + '"' : '';
+          return '<li' + at + '><span class="leaf"></span><h4>' + esc(p[0]) + '</h4><p>' + esc(p[1]) +
+            (p[3] ? ' <span class="where">' + esc(p[3]) + '</span>' : '') + '</p><p class="did">' + esc(p[2]) + '</p></li>';
+        }).join('') + '</ul>';
+      }
+      if (c.cta) h += '<a class="arrow-link" href="contact.html" style="margin-top:32px">' + esc(c.cta) + ' <span aria-hidden="true">&rarr;</span></a>';
+      return h + '</section>';
+    }).join('');
+    var sections = list.querySelectorAll('.country');
+
+    var wide = function () { return window.innerWidth >= 1000; };
+    // where the eye is: middle of the screen on a computer, just under the map on a phone
+    var focusLine = function () { return wide() ? window.innerHeight * 0.45 : 76 + side.offsetHeight + 70; };
+    var markPins = function () {
+      var k = activeLi ? activeLi.getAttribute('data-place') : null;
+      Object.keys(places).forEach(function (p) {
+        places[p].el.classList.toggle('on', places[p].country === current);
+        places[p].el.classList.toggle('hl', p === k);
+      });
+    };
+    var fly = function (key, instant) {
+      if (!realMap || !key) return;
+      var pad = realMap.getContainer().offsetWidth < 500 ? 22 : 44;
+      realMap.fitBounds(DATA[key].bounds, { padding: pad, duration: reduce || instant ? 0 : 1900, essential: true, maxZoom: 8.6 });
+    };
+    var setCountry = function (key) {
+      if (key === current) return;
+      current = key;
+      var c = DATA[key];
+      tabs.forEach(function (b) { b.setAttribute('aria-current', String(b.getAttribute('data-country') === key)); });
+      pins.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-country') === key)); });
+      sections.forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-country') === key); });
+      atlas.classList.toggle('show-next', key === 'next');
+      stage.style.setProperty('--ox', c.x); stage.style.setProperty('--oy', c.y); stage.style.setProperty('--z', c.z);
+      zoomedIn = false;
+      fly(key);
+      markPins();
+      if (!wide()) { // keep the current country's button in sight in the sideways row
+        var tb = side.querySelector('.atlas-tabs [data-country="' + key + '"]');
+        if (tb) tb.parentNode.scrollTo({ left: tb.offsetLeft - 20, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    };
+    var setActive = function (li) {
+      if (li === activeLi) return;
+      if (activeLi) activeLi.classList.remove('hl');
+      activeLi = li;
+      if (li) li.classList.add('hl');
+      if (zoomedIn) { zoomedIn = false; fly(current); } // after a close-up, step back out to the country
+      markPins();
+    };
+
+    // as the page scrolls, whatever crosses the focus line leads
+    var steps = [];
+    sections.forEach(function (s) {
+      var key = s.getAttribute('data-country');
+      steps.push({ el: s.querySelector('.atlas-head'), key: key, li: null });
+      s.querySelectorAll('.projects li').forEach(function (li) { steps.push({ el: li, key: key, li: li }); });
+    });
+    var ticking = false;
+    var follow = function () {
+      ticking = false;
+      var y = focusLine(), r = atlas.getBoundingClientRect();
+      if (r.top > y || r.bottom < 0) return; // not there yet
+      var step = steps[0];
+      for (var i = 0; i < steps.length; i++) {
+        if (steps[i].el.getBoundingClientRect().top <= y) step = steps[i]; else break;
+      }
+      setCountry(step.key);
+      setActive(step.li);
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } }, { passive: true });
+    window.addEventListener('resize', follow);
+    window.addEventListener('load', follow);
+
+    var scrollToEl = function (el, y) {
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - y, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    var toCountry = function (key) {
+      var s = list.querySelector('[data-country="' + key + '"]');
+      if (s) scrollToEl(s, wide() ? 130 : 76 + side.offsetHeight + 24);
+    };
+    var toPlace = function (k) {
+      var li = list.querySelector('li[data-place="' + k.replace(/"/g, '\\"') + '"]');
+      if (li) scrollToEl(li, focusLine() - 12);
+    };
+    tabs.forEach(function (b) { b.addEventListener('click', function () { toCountry(b.getAttribute('data-country')); }); });
+    pins.forEach(function (b) { b.addEventListener('click', function () { toCountry(b.getAttribute('data-country')); }); });
+
+    // a project in the list: glide in close to its town
+    var goTo = function (li) {
+      var k = li.getAttribute('data-place'), p = places[k];
+      if (li.closest('.country').getAttribute('data-country') !== current) { toPlace(k); return; } // another country: bring it into focus first
+      setActive(li);
+      if (realMap && p) {
+        realMap.flyTo({ center: p.lngLat, zoom: Math.max(realMap.getZoom() + 1.2, 8.2), duration: reduce ? 0 : 1500, essential: true });
+        zoomedIn = true;
+      }
+    };
+    list.addEventListener('click', function (e) { var li = e.target.closest('li[data-place]'); if (li) goTo(li); });
+    list.addEventListener('keydown', function (e) {
+      var li = e.target.closest('li[data-place]');
+      if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(li); }
+    });
+
+    whenNear(atlas, function () {
+      createMap(atlas.querySelector('.atlas-real'), { interactive: true }, function (map) {
+        realMap = map;
+        ORDER.forEach(function (key) {
+          (DATA[key].projects || []).forEach(function (p) {
+            if (!p[3]) return;
+            var k = key + '|' + p[3];
+            if (places[k]) { places[k].count++; return; }
+            var el = marker('button', esc(p[3]), p[6] === 'l' ? ' left' : '');
+            el.type = 'button';
+            el.addEventListener('click', function (e) { e.stopPropagation(); toPlace(k); }); // a pin brings its project into view
+            places[k] = { el: el, country: key, lngLat: [p[4], p[5]], count: 1 };
+            pinTo(map, el, [p[4], p[5]], p[6] === 'l');
+          });
+          (DATA[key].places || []).forEach(function (p) {
+            var el = marker('button', '', ' hollow');
+            el.type = 'button';
+            el.addEventListener('click', function (e) { e.stopPropagation(); toCountry(key); });
+            places[key + '|' + p[0]] = { el: el, country: key, lngLat: [p[1], p[2]], count: 0 };
+            pinTo(map, el, [p[1], p[2]], false);
+          });
+        });
+        Object.keys(places).forEach(function (k) {
+          var p = places[k];
+          p.el.setAttribute('aria-label', k.split('|')[1] + (p.count > 1 ? ', ' + p.count + ' projects' : p.count ? ', 1 project' : ', a desired destination'));
+        });
+        fly(current, true);
+        markPins();
+      });
+    });
+    follow();
+  }
+
+  /* ---------- Sathwik: the journey line fills as you read ---------- */
+  var journey = document.querySelector('.journey');
+  if (journey) {
+    var stagesJ = journey.querySelectorAll('.stage');
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var r = journey.getBoundingClientRect(), mark = window.innerHeight * 0.62;
+      var p = Math.max(0, Math.min(1, (mark - r.top) / r.height));
+      journey.style.setProperty('--p', p.toFixed(3));
+      stagesJ.forEach(function (s) { s.classList.toggle('lit', s.getBoundingClientRect().top < mark); });
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
   // wait for the loader to lift, so the page's own animations are seen
   if (loaderActive) window.addEventListener('tt-loaded', startReveals, { once: true }); else startReveals();
-
-  /* ---------- Reef Villa: seven keys to fifteen ---------- */
-  var planner = document.querySelector('.planner');
-  if (planner) {
-    var cells = planner.querySelectorAll('.keys-grid i');
-    var stepsBtns = planner.querySelectorAll('.stage-list button');
-    var numEl = planner.querySelector('.keys-num');
-    var noteEl = planner.querySelector('.keys-note');
-    var spaEl = planner.querySelector('.spa-tag');
-    var shownKeys = 7;
-    function showStage(i) {
-      var b = stepsBtns[i];
-      var keys = +b.getAttribute('data-keys');
-      var prev = i > 0 ? +stepsBtns[i - 1].getAttribute('data-keys') : 7;
-      stepsBtns.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); x.parentNode.classList.toggle('passed', j < i); });
-      cells.forEach(function (c, j) {
-        c.className = j < 7 ? 'old' : j < prev ? 'added' : j < keys ? 'new' : '';
-      });
-      noteEl.textContent = b.getAttribute('data-note');
-      spaEl.classList.toggle('on', b.hasAttribute('data-spa'));
-      var from = shownKeys; shownKeys = keys;
-      if (reduce || from === keys) { numEl.textContent = keys; return; }
-      var t0 = null;
-      (function step(t) {
-        if (!t0) t0 = t;
-        var p = Math.min((t - t0) / 600, 1);
-        numEl.textContent = Math.round(from + (keys - from) * p);
-        if (p < 1) requestAnimationFrame(step);
-      })(performance.now());
-    }
-    stepsBtns.forEach(function (b, i) { b.addEventListener('click', function () { showStage(i); }); });
-    showStage(0);
-  }
 
   /* ---------- Contact form (nothing is sent in the prototype) ---------- */
   var form = document.getElementById('enquiry');
