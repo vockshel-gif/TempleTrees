@@ -610,7 +610,6 @@
     var breathe = function (inhale, secs) {
       ringEl.style.transitionDuration = secs + 's';
       shell.classList.toggle('inhale', inhale);
-      if (sound) sound.breath(inhale, secs);
     };
     var halt = function () {
       timers.forEach(clearTimeout); timers = [];
@@ -625,22 +624,22 @@
       bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)';
       cue.classList.remove('fade'); sub.classList.remove('fade');
       cue.textContent = 'Settle in'; sub.textContent = 'Let your shoulders soften';
+      // the whole minute of sound is laid out in one go, on the sound's own clock
       sound = makeBreathSound();
-      if (sound) { sound.setOn(soundOn); sound.start(); sound.bowl(); }
+      if (sound) { sound.setOn(soundOn); sound.plan(SETTLE, BREATHS, IN, OUT); }
       var cycle = IN + OUT, total = BREATHS * cycle;
       later(SETTLE, function () { bar.style.transition = 'transform ' + total + 's linear'; bar.style.transform = 'scaleX(1)'; });
       for (var i = 0; i < BREATHS; i++) (function (n) {
         var t = SETTLE + n * cycle;
         later(t, function () {
           say(cue, 'Breathe in'); say(sub, 'Breath ' + (n + 1) + ' of ' + BREATHS);
-          breathe(true, IN); if (sound) sound.chime();
+          breathe(true, IN);
         });
         later(t + IN, function () { say(cue, 'Breathe out'); breathe(false, OUT); });
       })(i);
-      later(SETTLE + total, function () { say(cue, 'Rest here'); say(sub, ''); if (sound) sound.bowl(); });
+      later(SETTLE + total, function () { say(cue, 'Rest here'); say(sub, ''); });
       later(SETTLE + total + 4, function () {
         showPanel('done');
-        if (sound) sound.fade(7);
         shell.querySelector('[data-panel=done] .btn').focus({ preventScroll: true });
       });
     };
@@ -699,18 +698,18 @@
   /* The breather's sound, made in the browser, so there is no music file to
      license: a low drone in D that brightens with each breath in, a soft wind
      that rises and falls with it, a singing bowl at the start and the end,
-     and a small chime at each breath in. */
+     and a soft chime at each breath in.
+     Every change is planned ahead in one unbroken line (plan), never
+     interrupted midway: interrupting a change makes phones jump, which is
+     heard as a tick. */
   function makeBreathSound() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     var ctx;
-    try { ctx = new AC(); } catch (e) { return null; }
+    // 'playback' asks phones for larger sound buffers, which avoids crackles
+    try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     var now = function () { return ctx.currentTime; };
-    var glide = function (param, to, secs) {
-      var t = now();
-      param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + secs);
-    };
     var sources = [], closed = false;
 
     var limiter = ctx.createDynamicsCompressor();
@@ -718,7 +717,7 @@
     var master = ctx.createGain(); master.gain.value = 0; master.connect(limiter);
 
     // a soft room, so every sound has a gentle tail
-    var len = Math.floor(ctx.sampleRate * 3.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    var len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (var c = 0; c < 2; c++) {
       var d = ir.getChannelData(c);
       for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
@@ -732,7 +731,9 @@
     var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 480; tone.Q.value = 0.6;
     var drone = ctx.createGain(); drone.gain.value = 0;
     tone.connect(drone); drone.connect(bus);
-    [[73.42, 'sine', 0.35], [146.83, 'triangle', 0.32], [147.2, 'sine', 0.22], [220, 'triangle', 0.16], [219.6, 'sine', 0.1], [293.66, 'sine', 0.08]].forEach(function (v) {
+    // the two highest notes are there for phone speakers, which cannot play the low ones
+    [[73.42, 'sine', 0.35], [146.83, 'triangle', 0.32], [147.2, 'sine', 0.22], [220, 'triangle', 0.16], [219.6, 'sine', 0.1], [293.66, 'sine', 0.08],
+     [440, 'sine', 0.05], [587.33, 'sine', 0.035]].forEach(function (v) {
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = v[1]; o.frequency.value = v[0]; g.gain.value = v[2];
       o.connect(g); g.connect(tone); o.start(); sources.push(o);
@@ -751,35 +752,48 @@
     var wind = ctx.createGain(); wind.gain.value = 0;
     noise.connect(air); air.connect(wind); wind.connect(bus); noise.start(); sources.push(noise);
 
-    var bell = function (freq, level, decay) {
-      var t = now(), o = ctx.createOscillator(), g = ctx.createGain();
+    // one note that swells in over `attack` seconds and dies away; starts and ends at silence
+    var bell = function (at, freq, level, attack, decay) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(level, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + decay + 0.1);
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(level, at + attack);
+      g.gain.setTargetAtTime(0, at + attack, decay / 5);
+      o.connect(g); g.connect(bus); o.start(at); o.stop(at + attack + decay * 1.8);
     };
+    // a singing bowl in D: its overtones are not whole multiples, which is what makes it sound like a bowl
+    var bowl = function (at) {
+      [[1, 0.16, 9], [1.004, 0.1, 8], [2.71, 0.06, 6], [2.716, 0.04, 5.5], [5.15, 0.02, 3.5]].forEach(function (p) {
+        bell(at, 293.66 * p[0], p[1], 0.03, p[2]);
+      });
+    };
+    // a soft, round chime in D, without a hard edge
+    var chime = function (at) { bell(at, 587.33, 0.05, 0.09, 3); bell(at, 880, 0.018, 0.12, 2.2); };
 
     return {
-      start: function () { glide(drone.gain, 0.22, 4); glide(wind.gain, 0.025, 4); },
-      breath: function (inhale, secs) {
-        glide(drone.gain, inhale ? 0.34 : 0.22, secs);
-        glide(tone.frequency, inhale ? 1250 : 480, secs);
-        glide(wind.gain, inhale ? 0.1 : 0.025, secs);
-        glide(air.frequency, inhale ? 900 : 320, secs);
+      // lays out the whole minute: settle in, then each breath in and out, then rest and fade away
+      plan: function (settle, breaths, inS, outS) {
+        var t = now() + 0.05, s = t + settle, cyc = inS + outS, end = s + breaths * cyc;
+        var line = function (param, points) {
+          param.setValueAtTime(points[0][1], t);
+          points.forEach(function (p) { param.linearRampToValueAtTime(p[1], p[0]); });
+        };
+        var dg = [[t, 0], [t + 4, 0.22], [s, 0.22]], tf = [[t, 480], [s, 480]];
+        var wg = [[t, 0], [t + 4, 0.025], [s, 0.025]], af = [[t, 320], [s, 320]];
+        for (var n = 0; n < breaths; n++) {
+          var a = s + n * cyc, b = a + inS, c = b + outS;
+          dg.push([b, 0.34], [c, 0.22]); tf.push([b, 1250], [c, 480]);
+          wg.push([b, 0.1], [c, 0.025]); af.push([b, 900], [c, 320]);
+          chime(a);
+        }
+        dg.push([end + 4, 0.22], [end + 11, 0]); wg.push([end + 4, 0.025], [end + 9, 0]);
+        line(drone.gain, dg); line(tone.frequency, tf); line(wind.gain, wg); line(air.frequency, af);
+        bowl(t); bowl(end);
       },
-      // a singing bowl in D: its overtones are not whole multiples, which is what makes it sound like a bowl
-      bowl: function () {
-        [[1, 0.16, 9], [1.004, 0.1, 8], [2.71, 0.07, 6], [2.716, 0.05, 5.5], [5.15, 0.03, 3.5], [8.2, 0.012, 2]].forEach(function (p) {
-          bell(293.66 * p[0], p[1], p[2]);
-        });
-      },
-      chime: function () { bell(1174.66, 0.035, 2.6); bell(1174.66 * 2.4, 0.012, 1.4); },
       setOn: function (on) {
         var t = now();
         master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(on ? 0.85 : 0, t, 0.25);
       },
-      fade: function (secs) { glide(drone.gain, 0, secs); glide(wind.gain, 0, secs * 0.8); },
       close: function () {
         if (closed) return;
         closed = true;
