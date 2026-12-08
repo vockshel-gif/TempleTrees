@@ -472,6 +472,57 @@ a.card:hover .foot .go{transform:translateX(4px)}
 @keyframes cue{0%,8%{opacity:0}18%,40%{opacity:1}50%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){ .breath,.breath-cue span{animation:none} .breath-cue span + span{display:none} .s-hero picture img{animation:none} }
 
+/* sathwik: the one-minute breather */
+.btn.line-light{background:transparent;border-color:rgba(245,240,231,.6);color:var(--lime)}
+.btn.line-light:hover{background:var(--lime);border-color:var(--lime);color:var(--teak)}
+.link-pair{display:flex;flex-wrap:wrap;gap:22px 40px;margin-top:40px}
+.breather-cta{margin-top:38px;display:flex;flex-direction:column;align-items:center}
+.breather-cta .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:dot-pulse 2.6s ease-out infinite}
+@keyframes dot-pulse{0%{box-shadow:0 0 0 0 rgba(224,168,58,.6)}70%,100%{box-shadow:0 0 0 10px rgba(224,168,58,0)}}
+.breather-note{margin:14px 0 0;font:400 13px/1.4 var(--sans);letter-spacing:.06em;color:var(--sandstone)}
+html.tt-breathing body{overflow:hidden}
+.breather{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--lime);background:var(--ebony);opacity:0;transition:opacity .8s ease}
+.breather[hidden]{display:none}
+.breather.show{opacity:1}
+.breather-back{position:absolute;inset:0;overflow:hidden}
+.breather-back img{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);max-width:none;object-fit:cover;object-position:center 62%;filter:blur(12px) saturate(.85);opacity:.45}
+.breather-back::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(46,33,29,.3),rgba(46,33,29,.92) 72%)}
+.breather-bar{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px var(--gutter)}
+.breather-bar button{display:inline-flex;gap:10px;align-items:center;background:none;border:1px solid rgba(245,240,231,.35);border-radius:999px;color:var(--lime);
+  font:700 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;padding:12px 16px;cursor:pointer;transition:border-color .25s,background .25s}
+.breather-bar button:hover{border-color:var(--lime);background:rgba(245,240,231,.08)}
+.breather-sound .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);transition:background .25s}
+.breather-sound[aria-pressed=false] .dot{background:transparent;box-shadow:inset 0 0 0 1px var(--sandstone)}
+.breather-stage{position:relative;z-index:1;width:min(78vw,60vh,440px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.breather-ring,.breather-ring::before,.breather-ring::after{position:absolute;border-radius:50%}
+.breather-ring{inset:0;transform:scale(.56);transition:transform 1.2s cubic-bezier(.45,0,.55,1),opacity 1.2s ease;border:1px solid rgba(224,168,58,.75);
+  background:radial-gradient(circle,rgba(224,168,58,.2),rgba(224,168,58,.05) 58%,transparent 71%);box-shadow:0 0 70px rgba(224,168,58,.14),inset 0 0 50px rgba(224,168,58,.1)}
+.breather-ring::before{content:"";inset:-12%;border:1px solid rgba(224,168,58,.2)}
+.breather-ring::after{content:"";inset:16%;border:1px solid rgba(224,168,58,.16)}
+.breather.inhale .breather-ring{transform:scale(1)}
+.breather-words{position:relative}
+.breather-cue{margin:0;font:italic 300 clamp(38px,5vw,58px)/1 var(--serif);color:var(--lime);transition:opacity .32s ease}
+.breather-sub{margin:16px 0 0;min-height:1.5em;font:700 10.5px/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--sandstone);transition:opacity .32s ease}
+.breather-cue.fade,.breather-sub.fade{opacity:0}
+.breather-progress{position:absolute;z-index:1;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));width:220px;height:1px;margin-left:-110px;background:rgba(245,240,231,.18)}
+.breather-progress i{position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left}
+.breather.is-ready .breather-stage,.breather.is-ready .breather-progress,.breather.is-done .breather-stage,.breather.is-done .breather-progress{display:none}
+.breather-panel{position:relative;z-index:1;max-width:600px;padding:0 var(--gutter);display:flex;flex-direction:column;align-items:center;animation:breather-up 1s cubic-bezier(.2,.7,.2,1) both}
+.breather-panel[hidden]{display:none}
+.breather-title{margin:22px 0 0;font:300 clamp(34px,4.4vw,52px)/1.08 var(--serif);color:var(--lime)}
+.breather-text{margin:18px 0 0;font:400 clamp(16px,1.5vw,18px)/1.6 var(--sans);color:#E9E0D2}
+.breather-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:36px}
+.breather-share{margin-top:26px;padding:8px;background:none;border:0;cursor:pointer;color:var(--sandstone);font:700 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;
+  text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(194,176,151,.5)}
+.breather-share:hover{color:var(--lime)}
+@keyframes breather-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .breather-cta .dot{animation:none}
+  .breather-ring{transform:none!important;opacity:.4}
+  .breather.inhale .breather-ring{opacity:1}
+  .breather-panel{animation:none}
+}
+
 .traditions{position:relative;display:grid;gap:40px;margin-top:64px}
 @media (min-width:900px){ .traditions{grid-template-columns:repeat(3,1fr);gap:48px} .traditions::before{content:"";position:absolute;left:0;right:0;top:13px;height:1px;background:var(--limestone)} }
 .traditions .t{position:relative}

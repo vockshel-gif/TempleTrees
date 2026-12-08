@@ -547,12 +547,259 @@
     update();
   }
 
+  /* ---------- Sathwik: the one-minute breather ---------- */
+  var breatherButtons = document.querySelectorAll('[data-breather]');
+  if (breatherButtons.length || (page === 'sathwik' && location.hash === '#breathe')) setupBreather(breatherButtons);
+
   // wait for the loader to lift, so the page's own animations are seen
   if (loaderActive) window.addEventListener('tt-loaded', startReveals, { once: true }); else startReveals();
+
+  /* Six slow breaths, in for 4 seconds and out for 6, with a ring that grows and
+     shrinks and soft sound made in the browser. The sound only begins when the
+     visitor presses a button. sathwik.html#breathe opens it ready to begin,
+     so the breather can be shared as a link of its own. */
+  function setupBreather(buttons) {
+    var IN = 4, OUT = 6, BREATHS = 6, SETTLE = 4.5;
+    var shell = document.createElement('div');
+    shell.className = 'breather on-dark';
+    shell.hidden = true;
+    shell.setAttribute('role', 'dialog');
+    shell.setAttribute('aria-modal', 'true');
+    shell.setAttribute('aria-label', 'A one-minute breather');
+    shell.innerHTML =
+      '<div class="breather-back" aria-hidden="true"><img src="assets/img/forest-bath.jpg" alt=""></div>' +
+      '<div class="breather-bar">' +
+        '<button type="button" class="breather-sound" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span class="lbl">Sound on</span></button>' +
+        '<button type="button" class="breather-close">End <span aria-hidden="true">&times;</span></button>' +
+      '</div>' +
+      '<div class="breather-stage"><div class="breather-ring" aria-hidden="true"></div>' +
+        '<div class="breather-words"><p class="breather-cue" aria-live="polite"></p><p class="breather-sub"></p></div></div>' +
+      '<div class="breather-progress" aria-hidden="true"><i></i></div>' +
+      '<div class="breather-panel" data-panel="ready" hidden>' +
+        '<span class="leaf gold lg"></span>' +
+        '<p class="breather-title">A moment to breathe.</p>' +
+        '<p class="breather-text">Six slow breaths with soft sound, about one minute. Find a comfortable seat, and close your eyes if you wish.</p>' +
+        '<div class="breather-actions"><button type="button" class="btn light" data-begin>Begin</button></div>' +
+      '</div>' +
+      '<div class="breather-panel" data-panel="done" hidden>' +
+        '<span class="leaf gold lg"></span>' +
+        '<p class="breather-title">That was one minute of Sathwik.</p>' +
+        '<p class="breather-text">Now imagine your guests beginning each day like this, guided by our practitioners, inside your own property.</p>' +
+        '<div class="breather-actions"><a class="btn light" href="contact.html?interest=sathwik">Bring Sathwik to your property</a>' +
+          '<button type="button" class="btn line-light" data-begin>Breathe again</button></div>' +
+        '<button type="button" class="breather-share">Share this breather</button>' +
+      '</div>';
+    document.body.appendChild(shell);
+
+    var ringEl = shell.querySelector('.breather-ring'), cue = shell.querySelector('.breather-cue'), sub = shell.querySelector('.breather-sub');
+    var bar = shell.querySelector('.breather-progress i'), soundBtn = shell.querySelector('.breather-sound');
+    var closeBtn = shell.querySelector('.breather-close'), shareBtn = shell.querySelector('.breather-share');
+    var timers = [], sound = null, soundOn = true, lastFocus = null;
+
+    var later = function (secs, fn) { timers.push(setTimeout(fn, secs * 1000)); };
+    var say = function (el, text) {
+      if (el.textContent === text) return;
+      el.classList.add('fade');
+      timers.push(setTimeout(function () { el.textContent = text; el.classList.remove('fade'); }, 320));
+    };
+    var showPanel = function (name) {
+      shell.classList.toggle('is-ready', name === 'ready');
+      shell.classList.toggle('is-done', name === 'done');
+      shell.querySelectorAll('.breather-panel').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    };
+    var breathe = function (inhale, secs) {
+      ringEl.style.transitionDuration = secs + 's';
+      shell.classList.toggle('inhale', inhale);
+      if (sound) sound.breath(inhale, secs);
+    };
+    var halt = function () {
+      timers.forEach(clearTimeout); timers = [];
+      if (sound) { sound.close(); sound = null; }
+    };
+
+    var begin = function () {
+      halt();
+      showPanel(null);
+      shell.classList.remove('inhale');
+      ringEl.style.transitionDuration = '1.2s';
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)';
+      cue.classList.remove('fade'); sub.classList.remove('fade');
+      cue.textContent = 'Settle in'; sub.textContent = 'Let your shoulders soften';
+      sound = makeBreathSound();
+      if (sound) { sound.setOn(soundOn); sound.start(); sound.bowl(); }
+      var cycle = IN + OUT, total = BREATHS * cycle;
+      later(SETTLE, function () { bar.style.transition = 'transform ' + total + 's linear'; bar.style.transform = 'scaleX(1)'; });
+      for (var i = 0; i < BREATHS; i++) (function (n) {
+        var t = SETTLE + n * cycle;
+        later(t, function () {
+          say(cue, 'Breathe in'); say(sub, 'Breath ' + (n + 1) + ' of ' + BREATHS);
+          breathe(true, IN); if (sound) sound.chime();
+        });
+        later(t + IN, function () { say(cue, 'Breathe out'); breathe(false, OUT); });
+      })(i);
+      later(SETTLE + total, function () { say(cue, 'Rest here'); say(sub, ''); if (sound) sound.bowl(); });
+      later(SETTLE + total + 4, function () {
+        showPanel('done');
+        if (sound) sound.fade(7);
+        shell.querySelector('[data-panel=done] .btn').focus({ preventScroll: true });
+      });
+    };
+
+    var open = function (startNow) {
+      lastFocus = document.activeElement;
+      shell.hidden = false;
+      root.classList.add('tt-breathing');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { shell.classList.add('show'); }); });
+      if (startNow) { begin(); closeBtn.focus({ preventScroll: true }); }
+      else { showPanel('ready'); shell.querySelector('[data-panel=ready] [data-begin]').focus({ preventScroll: true }); }
+    };
+    var close = function () {
+      halt();
+      shell.classList.remove('show', 'inhale');
+      root.classList.remove('tt-breathing');
+      setTimeout(function () { if (!shell.classList.contains('show')) shell.hidden = true; }, 800);
+      if (location.hash === '#breathe' && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    };
+
+    buttons.forEach(function (b) { b.addEventListener('click', function () { open(true); }); });
+    shell.querySelectorAll('[data-begin]').forEach(function (b) {
+      b.addEventListener('click', function () { begin(); closeBtn.focus({ preventScroll: true }); });
+    });
+    closeBtn.addEventListener('click', close);
+    soundBtn.addEventListener('click', function () {
+      soundOn = !soundOn;
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundBtn.querySelector('.lbl').textContent = soundOn ? 'Sound on' : 'Sound off';
+      if (sound) sound.setOn(soundOn);
+    });
+    shareBtn.addEventListener('click', function () {
+      var url = location.href.split('#')[0] + '#breathe';
+      if (navigator.share) { navigator.share({ title: 'A one-minute breather · Sathwik', url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () {
+        shareBtn.textContent = 'Link copied';
+        setTimeout(function () { shareBtn.textContent = 'Share this breather'; }, 2400);
+      }, function () {});
+    });
+    // Escape ends it; Tab stays inside while it is open
+    shell.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(shell.querySelectorAll('button, a[href]'), function (el) { return el.getClientRects().length; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+
+    if (location.hash === '#breathe') {
+      if (loaderActive) window.addEventListener('tt-loaded', function () { open(false); }, { once: true }); else open(false);
+    }
+  }
+
+  /* The breather's sound, made in the browser, so there is no music file to
+     license: a low drone in D that brightens with each breath in, a soft wind
+     that rises and falls with it, a singing bowl at the start and the end,
+     and a small chime at each breath in. */
+  function makeBreathSound() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ctx;
+    try { ctx = new AC(); } catch (e) { return null; }
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    var now = function () { return ctx.currentTime; };
+    var glide = function (param, to, secs) {
+      var t = now();
+      param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + secs);
+    };
+    var sources = [], closed = false;
+
+    var limiter = ctx.createDynamicsCompressor();
+    limiter.connect(ctx.destination);
+    var master = ctx.createGain(); master.gain.value = 0; master.connect(limiter);
+
+    // a soft room, so every sound has a gentle tail
+    var len = Math.floor(ctx.sampleRate * 3.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) {
+      var d = ir.getChannelData(c);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    }
+    var room = ctx.createConvolver(); room.buffer = ir;
+    var wet = ctx.createGain(); wet.gain.value = 0.3;
+    room.connect(wet); wet.connect(master);
+    var bus = ctx.createGain(); bus.connect(master); bus.connect(room);
+
+    // the drone: D, the A above it and the D above that, in slightly detuned pairs so it slowly moves
+    var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 480; tone.Q.value = 0.6;
+    var drone = ctx.createGain(); drone.gain.value = 0;
+    tone.connect(drone); drone.connect(bus);
+    [[73.42, 'sine', 0.35], [146.83, 'triangle', 0.32], [147.2, 'sine', 0.22], [220, 'triangle', 0.16], [219.6, 'sine', 0.1], [293.66, 'sine', 0.08]].forEach(function (v) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = v[1]; o.frequency.value = v[0]; g.gain.value = v[2];
+      o.connect(g); g.connect(tone); o.start(); sources.push(o);
+    });
+    var lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = 0.07; depth.gain.value = 60;
+    lfo.connect(depth); depth.connect(tone.frequency); lfo.start(); sources.push(lfo);
+
+    // the wind: soft brown noise; its ends are matched so the loop has no click
+    var nlen = ctx.sampleRate * 6, nbuf = ctx.createBuffer(1, nlen, ctx.sampleRate), nd = nbuf.getChannelData(0), last = 0;
+    for (var j = 0; j < nlen; j++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[j] = last * 3.5; }
+    var drift = nd[nlen - 1] - nd[0];
+    for (var k = 0; k < nlen; k++) nd[k] -= drift * k / nlen;
+    var noise = ctx.createBufferSource(); noise.buffer = nbuf; noise.loop = true;
+    var air = ctx.createBiquadFilter(); air.type = 'bandpass'; air.frequency.value = 320; air.Q.value = 0.7;
+    var wind = ctx.createGain(); wind.gain.value = 0;
+    noise.connect(air); air.connect(wind); wind.connect(bus); noise.start(); sources.push(noise);
+
+    var bell = function (freq, level, decay) {
+      var t = now(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(level, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + decay + 0.1);
+    };
+
+    return {
+      start: function () { glide(drone.gain, 0.22, 4); glide(wind.gain, 0.025, 4); },
+      breath: function (inhale, secs) {
+        glide(drone.gain, inhale ? 0.34 : 0.22, secs);
+        glide(tone.frequency, inhale ? 1250 : 480, secs);
+        glide(wind.gain, inhale ? 0.1 : 0.025, secs);
+        glide(air.frequency, inhale ? 900 : 320, secs);
+      },
+      // a singing bowl in D: its overtones are not whole multiples, which is what makes it sound like a bowl
+      bowl: function () {
+        [[1, 0.16, 9], [1.004, 0.1, 8], [2.71, 0.07, 6], [2.716, 0.05, 5.5], [5.15, 0.03, 3.5], [8.2, 0.012, 2]].forEach(function (p) {
+          bell(293.66 * p[0], p[1], p[2]);
+        });
+      },
+      chime: function () { bell(1174.66, 0.035, 2.6); bell(1174.66 * 2.4, 0.012, 1.4); },
+      setOn: function (on) {
+        var t = now();
+        master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(on ? 0.85 : 0, t, 0.25);
+      },
+      fade: function (secs) { glide(drone.gain, 0, secs); glide(wind.gain, 0, secs * 0.8); },
+      close: function () {
+        if (closed) return;
+        closed = true;
+        var t = now();
+        master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0, t, 0.12);
+        setTimeout(function () {
+          sources.forEach(function (s) { try { s.stop(); } catch (e) {} });
+          if (ctx.close) ctx.close();
+        }, 700);
+      }
+    };
+  }
 
   /* ---------- Contact form (nothing is sent in the prototype) ---------- */
   var form = document.getElementById('enquiry');
   if (form) {
+    // contact.html?interest=sathwik (from the breather) ticks that choice
+    var interest = (location.search.match(/[?&]interest=([a-z]+)/) || [])[1];
+    var pick = interest && form.querySelector('input[name=help][value="' + interest + '"]');
+    if (pick) pick.checked = true;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
