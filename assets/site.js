@@ -1,12 +1,9 @@
-/* Templetree International — concept prototype.
-   Builds the shared header, menu and footer, and runs the small animations. */
+/* Templetree International website.
+   Runs the menu, the enquiry form, the maps and the small animations.
+   The header, menu and footer themselves are written into each page by the server. */
 (function () {
   'use strict';
 
-  var PHONE = '94777757174';
-  var WA_TEXT = encodeURIComponent('Hello, I would like to begin a conversation about my property.');
-  var WA_URL = 'https://wa.me/' + PHONE + '?text=' + WA_TEXT;
-  var page = document.body.getAttribute('data-page') || '';
   var overHero = document.body.hasAttribute('data-over-hero');
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,112 +58,28 @@
     loader.addEventListener('click', finish); // a tap skips it
   }
 
-  var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/>' +
-    '<path fill="#25D366" d="M8.6 7.3c.2-.4.5-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.5.9 1.2 1.6 2 2.1.3.2.5.2.6 0l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.4-1 1.8-.7.4-1.6.5-3.2-.2-2-.9-3.5-2.8-4-3.6-.4-.7-.9-1.8-.5-3z"/></svg>';
+  var header = document.querySelector('.site-header');
+  var menu = document.getElementById('menu');
 
-  var NAV = [
-    { href: 'index.html#who', label: 'Who we are', key: '' },
-    { href: 'index.html#pillars', label: 'What we do', key: 'turnaround' },
-    { href: 'sathwik.html', label: 'Sathwik', key: 'sathwik' },
-    { href: 'portfolio.html', label: 'Portfolio', key: 'portfolio' },
-    { href: 'team.html', label: 'Team', key: 'team' }
-  ];
-
-  function brand() {
-    return '<a class="brand" href="index.html" aria-label="Templetree International, home">' +
-      '<img class="on-dark-logo" src="assets/img/logo.png" alt="" width="26" height="50">' +
-      '<img class="on-light" src="assets/img/logo-dark.png" alt="" width="26" height="50">' +
-      '<span class="rule"></span><span class="word">TEMPLETREE<small>INTERNATIONAL</small></span></a>';
-  }
-  function lang() {
-    return '<div class="lang" role="group" aria-label="Language">' +
-      '<button type="button" aria-pressed="true">EN</button>' +
-      '<button type="button" aria-pressed="false" data-lang="Thai">TH</button>' +
-      '<button type="button" aria-pressed="false" data-lang="Vietnamese">VI</button></div>';
-  }
-
-  /* ---------- concept ribbon + header ---------- */
-  var links = NAV.map(function (n) {
-    return '<a href="' + n.href + '"' + (n.key && n.key === page ? ' aria-current="page"' : '') + '>' + n.label + '</a>';
-  }).join('');
-
-  var top = document.createElement('div');
-  top.innerHTML =
-    '<div class="concept"><b>CONCEPT</b> A website prototype prepared by Vikum Devinda for Templetree International. Not the live site.</div>' +
-    '<header class="site-header' + (overHero ? ' over' : '') + '"><div class="wrap nav">' + brand() +
-    '<nav class="links" aria-label="Main">' + links + '</nav>' +
-    '<div class="nav-right">' + lang() + '<a class="btn" href="contact.html">Begin a conversation</a></div>' +
-    '<button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>' +
-    '</div></header>' +
-    '<div class="menu" id="menu" aria-hidden="true"><div class="nav">' + brand().replace('class="brand"', 'class="brand" style="color:var(--lime)"') +
-    '<button class="burger close-x" type="button" aria-label="Close menu"><i></i><i></i><i></i></button></div><ul>' +
-    NAV.concat([{ href: 'contact.html', label: 'Contact' }]).map(function (n, i) {
-      return '<li><a href="' + n.href + '">' + n.label + '<small>0' + (i + 1) + '</small></a></li>';
-    }).join('') +
-    '</ul>' + lang() + '<a class="btn light block" href="contact.html">Begin a conversation</a></div>';
-  // ribbon first, then header, then the (hidden) phone menu
-  var ribbon = top.querySelector('.concept'), header = top.querySelector('.site-header'), menu = top.querySelector('.menu');
-  document.body.insertBefore(menu, document.body.firstChild);
-  document.body.insertBefore(header, document.body.firstChild);
-  document.body.insertBefore(ribbon, document.body.firstChild);
-
-  /* ---------- footer + WhatsApp ---------- */
-  var foot = document.createElement('footer');
-  foot.className = 'site-footer';
-  foot.innerHTML = '<div class="wrap"><div class="top">' +
-    '<div>' + brand().replace('<img class="on-light" src="assets/img/logo-dark.png" alt="" width="26" height="50">', '') +
-    '<p style="margin-top:22px;max-width:300px">A wellness-based hospitality management and consultancy company, founded in Colombo and working across Sri Lanka, Thailand and Vietnam.</p></div>' +
-    '<div><h4>What we do</h4><ul>' +
-    '<li><a href="#" data-demo="the Management page">Management</a></li>' +
-    '<li><a href="#" data-demo="the Projects page">Projects</a></li>' +
-    '<li><a href="turnaround.html">Turnaround</a></li>' +
-    '<li><a href="#" data-demo="the Consultancy page">Consultancy</a></li>' +
-    '<li><a href="sathwik.html">Sathwik wellness</a></li></ul></div>' +
-    '<div><h4>Templetree</h4><ul>' +
-    '<li><a href="index.html#who">Who we are</a></li>' +
-    '<li><a href="index.html#philosophy">Our philosophy</a></li>' +
-    '<li><a href="index.html#approach">How we work</a></li>' +
-    '<li><a href="portfolio.html">Portfolio</a></li>' +
-    '<li><a href="team.html">The team</a></li></ul></div>' +
-    '<div><h4>Contact</h4><ul>' +
-    '<li><a href="mailto:ceo@templetreeint.com">ceo@templetreeint.com</a></li>' +
-    '<li><a href="tel:+' + PHONE + '">+94 777 757 174</a></li>' +
-    '<li><a href="' + WA_URL + '" target="_blank" rel="noopener">WhatsApp</a></li>' +
-    '<li><a href="contact.html">Begin a conversation</a></li></ul></div>' +
-    '</div><div class="base"><span>&copy; 2026 Templetree International</span>' +
-    '<span>Sri Lanka &nbsp;&middot;&nbsp; Thailand &nbsp;&middot;&nbsp; Vietnam</span></div></div>';
-  document.body.appendChild(foot);
-
-  var wa = document.createElement('a');
-  wa.className = 'wa-float';
-  wa.href = WA_URL; wa.target = '_blank'; wa.rel = 'noopener';
-  wa.setAttribute('aria-label', 'Message us on WhatsApp');
-  wa.innerHTML = WA_ICON;
-  document.body.appendChild(wa);
-  document.querySelectorAll('[data-wa]').forEach(function (a) { a.href = WA_URL; a.target = '_blank'; a.rel = 'noopener'; });
-
-  /* ---------- toast for parts not built in the prototype ---------- */
+  /* ---------- a short note at the foot of the screen ---------- */
   var toast = document.createElement('div');
   toast.className = 'toast'; toast.setAttribute('role', 'status');
   document.body.appendChild(toast);
   var tt;
   function say(msg) {
-    toast.innerHTML = '<span class="leaf gold"></span><span>' + msg + '</span>';
+    toast.innerHTML = '<span class="leaf gold"></span><span></span>';
+    toast.lastChild.textContent = msg;
     toast.classList.add('show');
     clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 4200);
   }
-  document.addEventListener('click', function (e) {
-    var d = e.target.closest('[data-demo]');
-    if (d) { e.preventDefault(); say('In the full website, this opens ' + d.getAttribute('data-demo') + '.'); return; }
-    var l = e.target.closest('[data-lang]');
-    if (l) { say('The ' + l.getAttribute('data-lang') + ' version of every page goes here, once the translations are ready.'); return; }
 
-    /* a soft fade to the next page */
+  /* a soft fade to the next page */
+  document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]');
     if (!a || reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target === '_blank' || a.hasAttribute('download')) return;
     var url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
+    if (url.origin !== location.origin || /\.\w+$/.test(url.pathname) || /^\/(admin|api|media)\b/.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.hash) return; // same page, just scrolling
     e.preventDefault();
     root.classList.add('tt-leave');
@@ -308,7 +221,10 @@
           map = new maplibregl.Map({
             container: holder, style: own,
             bounds: opts.bounds || OVERVIEW, fitBoundsOptions: { padding: 24 },
-            interactive: !!opts.interactive, cooperativeGestures: !!opts.interactive,
+            // no "Ctrl + scroll" message: the mouse wheel scrolls the page, and the map zooms with
+            // its + / - buttons, a double-click or two fingers; on phones one finger scrolls the page
+            interactive: !!opts.interactive, scrollZoom: false,
+            dragPan: !matchMedia('(pointer: coarse)').matches,
             dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false,
             attributionControl: { compact: true }, minZoom: 2.5, maxZoom: 11
           });
@@ -350,15 +266,15 @@
     whenNear(homeMap, function () {
       // the small map names our three countries on its pins, so the map's own country names are left out
       createMap(homeMap.querySelector('.atlas-real'), { bounds: [[76.5, 3.5], [118, 22.5]], quiet: true }, function (map) {
-        [['Sri Lanka', 'Sri Lanka &middot; 6', 'sri-lanka', [80.75, 7.55], 0],
-         ['Thailand', 'Thailand &middot; 5', 'thailand', [100.3, 13.2], 1],
-         ['Vietnam', 'Vietnam &middot; 3', 'vietnam', [107.2, 11.2], 0]].forEach(function (c) {
-          var a = marker('a', c[1], ' on' + (c[4] ? ' left' : ''));
-          a.href = 'portfolio.html#' + c[2]; a.setAttribute('aria-label', c[0] + ', ' + c[1].split(';')[1].trim() + ' projects');
+        var hd = document.getElementById('home-map-data');
+        var HOME = hd ? JSON.parse(hd.textContent) : { pins: [], next: [] };
+        HOME.pins.forEach(function (c) { // [name, count, id, [lng, lat], label on the left]
+          var a = marker('a', c[0] + ' &middot; ' + c[1], ' on' + (c[4] ? ' left' : ''));
+          a.href = '/TempleTrees/portfolio#' + c[2]; a.setAttribute('aria-label', c[0] + ', ' + c[1] + (c[1] === 1 ? ' project' : ' projects'));
           pinTo(map, a, c[3], c[4]);
         });
-        [['Laos', [103.6, 18.9]], ['Cambodia', [104.9, 12.7]]].forEach(function (c) {
-          var a = marker('a', '', ' hollow'); a.href = 'portfolio.html#next'; a.setAttribute('aria-label', c[0] + ', a desired destination');
+        HOME.next.forEach(function (c) {
+          var a = marker('a', '', ' hollow'); a.href = '/TempleTrees/portfolio#next'; a.setAttribute('aria-label', c[0] + ', a desired destination');
           pinTo(map, a, c[1], false);
         });
       });
@@ -373,21 +289,20 @@
   if (atlas && dataEl) {
     var DATA = JSON.parse(dataEl.textContent);
     var ORDER = Object.keys(DATA);
-    var IDS = { sl: 'sri-lanka', th: 'thailand', vn: 'vietnam', next: 'next' };
     var side = atlas.querySelector('.atlas-side');
     var stage = atlas.querySelector('.atlas-stage');
     var pins = atlas.querySelectorAll('.pin button');
     var tabs = atlas.querySelectorAll('.atlas-tabs button');
     var list = atlas.querySelector('.atlas-list');
     var current = null, realMap = null, places = {}, activeLi = null, zoomedIn = false;
-    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
     list.innerHTML = ORDER.map(function (key) {
-      var c = DATA[key], h = '<section class="country" id="' + IDS[key] + '" data-country="' + key + '">';
+      var c = DATA[key], h = '<section class="country" id="' + esc(c.id) + '" data-country="' + key + '">';
       h += '<div class="atlas-head"><h3>' + esc(c.name) + '</h3><span class="count">' + esc(c.count) + '</span></div>';
       if (c.photos && c.photos.length) {
         h += '<div class="atlas-photos">' + c.photos.map(function (p) {
-          return '<img src="assets/img/' + esc(p) + '" alt="From the ' + esc(c.name) + ' portfolio" loading="lazy">';
+          return '<img src="' + esc(p) + '" alt="From the ' + esc(c.name) + ' portfolio" loading="lazy">';
         }).join('') + '</div>';
       }
       if (c.intro) h += '<p class="lead" style="margin-top:24px">' + esc(c.intro) + '</p>';
@@ -398,7 +313,7 @@
             (p[3] ? ' <span class="where">' + esc(p[3]) + '</span>' : '') + '</p><p class="did">' + esc(p[2]) + '</p></li>';
         }).join('') + '</ul>';
       }
-      if (c.cta) h += '<a class="arrow-link" href="contact.html" style="margin-top:32px">' + esc(c.cta) + ' <span aria-hidden="true">&rarr;</span></a>';
+      if (c.cta) h += '<a class="arrow-link" href="/TempleTrees/contact" style="margin-top:32px">' + esc(c.cta) + ' <span aria-hidden="true">&rarr;</span></a>';
       return h + '</section>';
     }).join('');
     var sections = list.querySelectorAll('.country');
@@ -547,16 +462,16 @@
     update();
   }
 
+  // wait for the loader to lift, so the page's own animations are seen
   /* ---------- Sathwik: the one-minute breather ---------- */
   var breatherButtons = document.querySelectorAll('[data-breather]');
-  if (breatherButtons.length || (page === 'sathwik' && location.hash === '#breathe')) setupBreather(breatherButtons);
+  if (breatherButtons.length || (document.body.getAttribute('data-page') === 'sathwik' && location.hash === '#breathe')) setupBreather(breatherButtons);
 
-  // wait for the loader to lift, so the page's own animations are seen
   if (loaderActive) window.addEventListener('tt-loaded', startReveals, { once: true }); else startReveals();
 
   /* Six slow breaths, in for 4 seconds and out for 6, with a ring that grows and
      shrinks and soft sound made in the browser. The sound only begins when the
-     visitor presses a button. sathwik.html#breathe opens it ready to begin,
+     visitor presses a button. /sathwik#breathe opens it ready to begin,
      so the breather can be shared as a link of its own. */
   function setupBreather(buttons) {
     var IN = 4, OUT = 6, BREATHS = 6, SETTLE = 4.5;
@@ -567,7 +482,7 @@
     shell.setAttribute('aria-modal', 'true');
     shell.setAttribute('aria-label', 'A one-minute breather');
     shell.innerHTML =
-      '<div class="breather-back" aria-hidden="true"><img src="assets/img/forest-bath.jpg" alt=""></div>' +
+      '<div class="breather-back" aria-hidden="true"><img src="/TempleTrees/assets/img/forest-bath.jpg" alt=""></div>' +
       '<div class="breather-bar">' +
         '<button type="button" class="breather-sound" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span class="lbl">Sound on</span></button>' +
         '<button type="button" class="breather-close">End <span aria-hidden="true">&times;</span></button>' +
@@ -585,7 +500,7 @@
         '<span class="leaf gold lg"></span>' +
         '<p class="breather-title">That was one minute of Sathwik.</p>' +
         '<p class="breather-text">Now imagine your guests beginning each day like this, guided by our practitioners, inside your own property.</p>' +
-        '<div class="breather-actions"><a class="btn light" href="contact.html?interest=sathwik">Bring Sathwik to your property</a>' +
+        '<div class="breather-actions"><a class="btn light" href="/TempleTrees/contact?interest=sathwik">Bring Sathwik to your property</a>' +
           '<button type="button" class="btn line-light" data-begin>Breathe again</button></div>' +
         '<button type="button" class="breather-share">Share this breather</button>' +
       '</div>';
@@ -594,7 +509,7 @@
     var ringEl = shell.querySelector('.breather-ring'), cue = shell.querySelector('.breather-cue'), sub = shell.querySelector('.breather-sub');
     var bar = shell.querySelector('.breather-progress i'), soundBtn = shell.querySelector('.breather-sound');
     var closeBtn = shell.querySelector('.breather-close'), shareBtn = shell.querySelector('.breather-share');
-    var timers = [], sound = null, soundOn = true, lastFocus = null;
+    var timers = [], sound = null, soundOn = true, lastFocus = null, isOpen = false;
 
     var later = function (secs, fn) { timers.push(setTimeout(fn, secs * 1000)); };
     var say = function (el, text) {
@@ -646,17 +561,19 @@
 
     var open = function (startNow) {
       lastFocus = document.activeElement;
+      isOpen = true;
       shell.hidden = false;
       root.classList.add('tt-breathing');
-      requestAnimationFrame(function () { requestAnimationFrame(function () { shell.classList.add('show'); }); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (isOpen) shell.classList.add('show'); }); });
       if (startNow) { begin(); closeBtn.focus({ preventScroll: true }); }
       else { showPanel('ready'); shell.querySelector('[data-panel=ready] [data-begin]').focus({ preventScroll: true }); }
     };
     var close = function () {
       halt();
+      isOpen = false;
       shell.classList.remove('show', 'inhale');
       root.classList.remove('tt-breathing');
-      setTimeout(function () { if (!shell.classList.contains('show')) shell.hidden = true; }, 800);
+      setTimeout(function () { if (!isOpen) shell.hidden = true; }, 800);
       if (location.hash === '#breathe' && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     };
@@ -680,9 +597,9 @@
         setTimeout(function () { shareBtn.textContent = 'Share this breather'; }, 2400);
       }, function () {});
     });
-    // Escape ends it; Tab stays inside while it is open
+    // Escape ends it, wherever the focus is; Tab stays inside while it is open
+    document.addEventListener('keydown', function (e) { if (isOpen && e.key === 'Escape') close(); });
     shell.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { close(); return; }
       if (e.key !== 'Tab') return;
       var f = [].filter.call(shell.querySelectorAll('button, a[href]'), function (el) { return el.getClientRects().length; });
       if (!f.length) return;
@@ -807,25 +724,47 @@
     };
   }
 
-  /* ---------- Contact form (nothing is sent in the prototype) ---------- */
+  /* ---------- the enquiry form ---------- */
   var form = document.getElementById('enquiry');
   if (form) {
-    // contact.html?interest=sathwik (from the breather) ticks that choice
+    var opened = Date.now();
+    // /contact?interest=sathwik (from the breather) ticks that choice
     var interest = (location.search.match(/[?&]interest=([a-z]+)/) || [])[1];
     var pick = interest && form.querySelector('input[name=help][value="' + interest + '"]');
     if (pick) pick.checked = true;
+    var errBox = form.querySelector('.form-error');
+    var send = form.querySelector('button[type=submit]');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      var name = (form.elements.name.value || '').trim().split(' ')[0];
-      var done = document.getElementById('enquiry-done');
-      done.querySelector('.who').textContent = name ? ', ' + name : '';
-      form.hidden = true; done.hidden = false;
-      done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      var el = form.elements;
+      var data = {
+        name: el.name.value, email: el.email.value, phone: el.phone.value, keys: el.keys.value, property: el.property.value,
+        stage: (form.querySelector('input[name=stage]:checked') || {}).value || '',
+        help: [].map.call(form.querySelectorAll('input[name=help]:checked'), function (c) { return c.value; }),
+        message: el.message.value, website: el.website.value, t: Date.now() - opened
+      };
+      errBox.hidden = true;
+      send.disabled = true; send.textContent = 'Sending\u2026';
+      fetch('/api/enquiry', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.error || 'This preview cannot send enquiries yet: the form starts working when the website launches. For now, please message us on WhatsApp.');
+          var name = (data.name || '').trim().split(' ')[0];
+          var done = document.getElementById('enquiry-done');
+          done.querySelector('.who').textContent = name ? ', ' + name : '';
+          form.hidden = true; done.hidden = false;
+          done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+        })
+        .catch(function (err) {
+          errBox.textContent = err.message && err.message !== 'Failed to fetch' ? err.message : 'The enquiry could not be sent. Please check the connection and try again, or message us on WhatsApp.';
+          errBox.hidden = false;
+        })
+        .then(function () { send.disabled = false; send.textContent = 'Send enquiry'; });
     });
     var again = document.getElementById('enquiry-again');
     if (again) again.addEventListener('click', function () {
-      form.reset(); form.hidden = false; document.getElementById('enquiry-done').hidden = true;
+      form.reset(); opened = Date.now(); form.hidden = false; document.getElementById('enquiry-done').hidden = true;
     });
   }
 })();
