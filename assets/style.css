@@ -173,6 +173,13 @@ h1.h-1{font-size:clamp(26.01px,3.825vw,42.15px)}
 @media (min-width:760px){ .hero::after{background:linear-gradient(90deg,rgba(46,33,29,.78),rgba(46,33,29,.2) 75%),linear-gradient(180deg,rgba(46,33,29,.5),transparent 30%)} .hero{justify-content:center} }
 .hero .wrap{position:relative;z-index:1;width:100%;padding-top:150px;padding-bottom:110px}
 .hero h1{color:var(--lime);max-width:980px;margin-top:22px}
+/* small line above the big title: brighter, with a soft shadow so it reads over the busy photo */
+.hero .eyebrow,.s-hero .eyebrow{color:#EFE6D6;text-shadow:0 1px 2px rgba(20,14,12,.9),0 0 14px rgba(20,14,12,.75)}
+@media (max-width:759px){
+  .hero .eyebrow{font-size:12.5px;letter-spacing:.2em;line-height:1.75}
+  .hero-tag{flex-wrap:wrap;row-gap:0} .hero-tag .sep{display:none}
+  .hero::after{background:linear-gradient(180deg,rgba(46,33,29,.6),rgba(46,33,29,.3) 22%,rgba(46,33,29,.72) 42%,rgba(46,33,29,.9) 80%)}
+}
 .hero .lead{color:#E9E0D2;max-width:600px}
 .hero-actions{display:flex;flex-direction:column;gap:26px;margin-top:38px;align-items:flex-start}
 @media (min-width:600px){ .hero-actions{flex-direction:row;align-items:center;gap:36px} }
